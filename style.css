@@ -326,3 +326,11 @@ button:active {
   margin-left: auto;
   color: #8fa0c8;
 }
+
+/* 縦画面（CSS回転なし）では黒鍵を上端揃えにする */
+@media (orientation: portrait) {
+  #app:not(.rot-ccw):not(.rot-cw) .key.black {
+    top: 0;
+    bottom: auto;
+  }
+}
