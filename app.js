@@ -337,7 +337,7 @@ function startChord() {
   game.chordComplete = false;
 
   chordStart = performance.now();
-  chordDuration = (60000 / bpm) * 2;
+  chordDuration = (60000 / bpm) * 4;
   lastBeat = -1;
 
   meterFill.style.width = '0%';
@@ -644,7 +644,7 @@ function loop(now) {
     const beatDur = 60000 / bpm;
     const beat = Math.floor(elapsed / beatDur);
 
-    if (beat !== lastBeat && beat < 2) {
+    if (beat !== lastBeat && beat < 4) {
       lastBeat = beat;
       playClick(beat === 0);
     }
@@ -729,7 +729,7 @@ tempoInput.addEventListener('input', () => {
 
   if (phase === 'playing') {
     const oldBeatDur = 60000 / oldBpm;
-    const oldDur = oldBeatDur * 2;
+    const oldDur = oldBeatDur * 4;
     const elapsed = now - chordStart;
     const progress = Math.min(1, elapsed / oldDur);
 
