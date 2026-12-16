@@ -10,68 +10,104 @@ body {
   background: #0b0f1a;
   color: #fff;
   font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
-}
-
-#portraitOverlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #0b0f1a;
-  color: #fff;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px;
-}
-
-.rotate-icon {
-  font-size: 64px;
-  animation: rotatePhone 1.6s ease-in-out infinite;
-}
-
-@keyframes rotatePhone {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(90deg); }
-}
-
-@media (orientation: portrait) {
-  #portraitOverlay {
-    display: flex;
-  }
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 
 #app {
   display: flex;
   flex-direction: column;
+  width: 100vw;
   height: 100vh;
   height: 100dvh;
+}
+
+/* 物理的に横持ち→ブラウザは縦のまま、中身だけ90度回転 */
+#app.rot-ccw {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vh;
+  height: 100vw;
+  transform-origin: top left;
+  transform: translateY(100vh) rotate(-90deg);
+}
+
+#app.rot-cw {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vh;
+  height: 100vw;
+  transform-origin: top left;
+  transform: translateX(100vw) rotate(90deg);
 }
 
 #topbar {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 6px;
+  padding: 4px 8px;
   background: #10162a;
   border-bottom: 1px solid #222c48;
   flex-wrap: wrap;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
+  row-gap: 4px;
 }
 
 #topbar .info {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   min-width: 0;
 }
 
+#keyDisplay {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+#progressionName {
+  color: #b8c4e0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40vw;
+}
+
 #topbar .score {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
+}
+
+#topbar .score b {
+  color: #7aa2ff;
+}
+
+.tempo-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #b8c4e0;
+}
+
+.tempo-ctrl input[type="range"] {
+  width: 70px;
+  accent-color: #7aa2ff;
+}
+
+#tempoValue {
+  min-width: 22px;
+  text-align: right;
+  font-weight: 700;
+  color: #fff;
+}
+
+.btn-group {
+  display: flex;
+  gap: 4px;
   margin-left: auto;
 }
 
@@ -80,9 +116,11 @@ button {
   color: #fff;
   border: none;
   border-radius: 8px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   font-weight: 700;
   cursor: pointer;
+  font-size: 0.75rem;
+  touch-action: manipulation;
 }
 
 button:active {
@@ -98,23 +136,23 @@ button:active {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 4px 12px 0;
+  padding: 2px 10px 0;
 }
 
 #chordStrip {
   flex: 0 0 auto;
   display: flex;
-  gap: 6px;
+  gap: 4px;
   justify-content: center;
   align-items: stretch;
-  margin: 2px 0 4px;
+  margin: 2px 0 3px;
 }
 
 .chord-slot {
   flex: 1 1 0;
   max-width: 190px;
   min-width: 0;
-  padding: 4px 6px;
+  padding: 3px 5px;
   border-radius: 10px;
   background: #151b2e;
   border: 1px solid #2a3350;
@@ -134,18 +172,18 @@ button:active {
 }
 
 .slot-label {
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   color: #8fa0c8;
 }
 
 .roman {
-  font-size: clamp(0.9rem, 2.2vw, 1.4rem);
+  font-size: clamp(0.85rem, 2.2vw, 1.3rem);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .actual {
-  font-size: clamp(0.65rem, 1.5vw, 0.85rem);
+  font-size: clamp(0.6rem, 1.5vw, 0.8rem);
   color: #b8c4e0;
   white-space: nowrap;
   overflow: hidden;
@@ -160,15 +198,16 @@ button:active {
 }
 
 #countdown {
-  height: 18px;
+  height: 16px;
   font-weight: 700;
   color: #ffd166;
   text-align: center;
-  line-height: 18px;
+  line-height: 16px;
+  font-size: 0.85rem;
 }
 
 #meterBar {
-  height: 12px;
+  height: 10px;
   background: #1a2238;
   border-radius: 999px;
   overflow: hidden;
@@ -190,16 +229,16 @@ button:active {
 }
 
 #statusMessage {
-  height: 16px;
-  font-size: 0.75rem;
+  height: 15px;
+  font-size: 0.7rem;
   color: #b8c4e0;
   text-align: center;
-  line-height: 16px;
+  line-height: 15px;
 }
 
 #pianoContainer {
   flex: 1 1 auto;
-  min-height: 110px;
+  min-height: 90px;
   margin-top: 2px;
 }
 
@@ -218,7 +257,7 @@ button:active {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding-bottom: 4px;
+  padding-bottom: 3px;
   border-radius: 0 0 6px 6px;
   cursor: pointer;
   user-select: none;
@@ -242,18 +281,20 @@ button:active {
 }
 
 .key .note {
-  font-size: clamp(0.55rem, 1.5vw, 0.8rem);
+  font-size: clamp(0.5rem, 1.5vw, 0.75rem);
   font-weight: 700;
+  pointer-events: none;
 }
 
 .key .kbd {
-  font-size: clamp(0.5rem, 1.2vw, 0.7rem);
+  font-size: clamp(0.45rem, 1.2vw, 0.65rem);
   opacity: 0.7;
+  pointer-events: none;
 }
 
 .key.black .note,
 .key.black .kbd {
-  font-size: clamp(0.45rem, 1.1vw, 0.65rem);
+  font-size: clamp(0.4rem, 1.1vw, 0.6rem);
 }
 
 .key.active {
@@ -273,17 +314,12 @@ button:active {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 4px 10px;
+  gap: 10px;
+  padding: 3px 10px;
   background: #10162a;
   border-top: 1px solid #222c48;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   flex-wrap: wrap;
-}
-
-#controls input[type="range"] {
-  width: 120px;
-  vertical-align: middle;
 }
 
 #midiStatus {
