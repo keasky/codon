@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>コード進行ピアノゲーム</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="portraitOverlay">
+    <div class="rotate-icon">📱</div>
+    <h2>スマホを横向きにしてください</h2>
+    <p>横画面で遊べます</p>
+  </div>
+
+  <div id="app">
+    <header id="topbar">
+      <div class="info">
+        <span id="keyDisplay">Key: -</span>
+        <span id="progressionName">-</span>
+      </div>
+      <div class="score">
+        <span>連続 <b id="streak">0</b></span>
+        <span>最大 <b id="best">0</b></span>
+      </div>
+      <button id="startBtn">開始</button>
+      <button id="resetBtn">リセット</button>
+    </header>
+
+    <main id="gameArea">
+      <section id="chordStrip">
+        <div class="chord-slot prev" id="slotPrev"></div>
+        <div class="chord-slot current" id="slotCurrent"></div>
+        <div class="chord-slot next" id="slotNext"></div>
+        <div class="chord-slot next2" id="slotNext2"></div>
+      </section>
+
+      <section id="meterArea">
+        <div id="countdown"></div>
+        <div id="meterBar"><div id="meterFill"></div></div>
+        <div id="statusMessage"></div>
+      </section>
+
+      <section id="pianoContainer">
+        <div id="piano"></div>
+      </section>
+    </main>
+
+    <footer id="controls">
+      <label>
+        テンポ
+        <input type="range" id="tempo" min="60" max="180" value="100" />
+        <span id="tempoValue">100</span> BPM
+      </label>
+      <label>
+        <input type="checkbox" id="metronomeToggle" checked />
+        メトロノーム
+      </label>
+      <span id="midiStatus">MIDI: 未接続</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
