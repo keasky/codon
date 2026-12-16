@@ -2,17 +2,11 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>コード進行ピアノゲーム</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="portraitOverlay">
-    <div class="rotate-icon">📱</div>
-    <h2>スマホを横向きにしてください</h2>
-    <p>横画面で遊べます</p>
-  </div>
-
   <div id="app">
     <header id="topbar">
       <div class="info">
@@ -23,8 +17,15 @@
         <span>連続 <b id="streak">0</b></span>
         <span>最大 <b id="best">0</b></span>
       </div>
-      <button id="startBtn">開始</button>
-      <button id="resetBtn">リセット</button>
+      <label class="tempo-ctrl">
+        <span>テンポ</span>
+        <input type="range" id="tempo" min="30" max="180" value="50" />
+        <span id="tempoValue">50</span>
+      </label>
+      <div class="btn-group">
+        <button id="startBtn">開始</button>
+        <button id="resetBtn">リセット</button>
+      </div>
     </header>
 
     <main id="gameArea">
@@ -47,11 +48,6 @@
     </main>
 
     <footer id="controls">
-      <label>
-        テンポ
-        <input type="range" id="tempo" min="60" max="180" value="100" />
-        <span id="tempoValue">100</span> BPM
-      </label>
       <label>
         <input type="checkbox" id="metronomeToggle" checked />
         メトロノーム
