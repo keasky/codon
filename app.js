@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
+const appEl = $('app');
 const keyDisplay = $('keyDisplay');
 const progressionNameEl = $('progressionName');
 const streakEl = $('streak');
@@ -86,8 +87,8 @@ const KEY_MAP = {
 let rawProgressions = [];
 let lastProgIndex = -1;
 
-let bpm = 100;
-let phase = 'idle'; // idle | countin | playing
+let bpm = 50;
+let phase = 'idle';
 let countInStart = 0;
 let chordStart = 0;
 let chordDuration = 0;
@@ -109,6 +110,71 @@ let game = {
   streak: 0,
   best: 0,
 };
+
+/* ---- 画面回転まわり ---- */
+
+let orientationLocked = false;
+let lastRotationMode = 'portrait';
+
+async function tryLockPortrait() {
+  if (!screen.orientation || typeof screen.orientation.lock !== 'function') {
+    return false;
+  }
+  try {
+    await screen.orientation.lock('portrait');
+    return true;
+  } catch (e) {
+    console.warn('画面回転ロック失敗:', e);
+    return false;
+  }
+}
+
+function applyRotationMode(mode) {
+  if (mode === lastRotationMode) return;
+  lastRotationMode = mode;
+  appEl.classList.remove('rot-ccw', 'rot-cw');
+  if (mode === 'ccw') appEl.classList.add('rot-ccw');
+  else if (mode === 'cw') appEl.classList.add('rot-cw');
+}
+
+function onDeviceOrientation(e) {
+  if (!orientationLocked) return;
+
+  const gamma = e.gamma || 0;
+  let mode = 'portrait';
+
+  if (gamma > 45) {
+    // 端末を時計回りに90°回した（右側が下）→ 中身は反時計回りに回す
+    mode = 'ccw';
+  } else if (gamma < -45) {
+    // 端末を反時計回りに90°回した（左側が下）→ 中身は時計回りに回す
+    mode = 'cw';
+  }
+
+  applyRotationMode(mode);
+}
+
+async function setupOrientation() {
+  orientationLocked = await tryLockPortrait();
+
+  if (!orientationLocked) return;
+
+  if (typeof DeviceOrientationEvent === 'undefined') return;
+
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try {
+      const result = await DeviceOrientationEvent.requestPermission();
+      if (result !== 'granted') return;
+    } catch (e) {
+      console.warn('DeviceOrientation 権限取得失敗:', e);
+      return;
+    }
+  }
+
+  window.addEventListener('deviceorientation', onDeviceOrientation);
+}
+
+/* ---- コード進行パース ---- */
 
 function pcToName(pc, prefer) {
   return (prefer === 'b' ? FLAT_NAMES : SHARP_NAMES)[pc];
@@ -190,6 +256,8 @@ function parseProgression(raw, key) {
   };
 }
 
+/* ---- 描画・状態表示 ---- */
+
 function updateScore() {
   streakEl.textContent = game.streak;
   bestEl.textContent = game.best;
@@ -224,6 +292,8 @@ function getCurrentChord() {
   if (!game.progression) return null;
   return game.progression.chords[game.chordIndex] || null;
 }
+
+/* ---- 進行の進行 ---- */
 
 function chooseNextProgression() {
   if (!rawProgressions.length) return;
@@ -329,6 +399,8 @@ function onWrongPress(keyIndex) {
   flashKey(keyIndex, 'miss');
   meterBar.classList.add('bad');
 }
+
+/* ---- 鍵盤・音 ---- */
 
 function flashKey(index, cls) {
   const el = keyEls[index];
@@ -477,6 +549,8 @@ function buildPiano() {
   });
 }
 
+/* ---- ゲーム制御 ---- */
+
 function startNewGame() {
   if (!rawProgressions.length) {
     statusMessage.textContent = '進行データがありません';
@@ -485,6 +559,7 @@ function startNewGame() {
 
   initAudio();
   requestMidi();
+  setupOrientation();
 
   phase = 'idle';
 
@@ -640,6 +715,8 @@ window.addEventListener('keydown', (e) => {
     pressKey(idx, 'keyboard');
   }
 });
+
+document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 tempoInput.addEventListener('input', () => {
   const newBpm = Number(tempoInput.value);
