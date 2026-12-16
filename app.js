@@ -734,7 +734,7 @@ tempoInput.addEventListener('input', () => {
     const progress = Math.min(1, elapsed / oldDur);
 
     bpm = newBpm;
-    chordDuration = (60000 / bpm) * 2;
+    chordDuration = (60000 / bpm) * 4;
     chordStart = now - progress * chordDuration;
     lastBeat = -1;
   } else if (phase === 'countin') {
